@@ -1,0 +1,14 @@
+.git
+__pycache__
+*.pyc
+*.log
+.env
+.venv
+# Dish photos (7 MB, 182 files) are NOT read by either bot at runtime —
+# tahnur-nuraiz/bot.py only reads full_menu.json + unavailable.json /
+# availability.json, and sends text + inline keyboards only. The photos
+# are used by mini_app.html (old GitHub Pages Mini App), which is not
+# served from this container (live Mini App is the Vercel site). Excluding
+# img/ keeps the Docker image small. Remove this line if the old Mini App
+# HTML is ever served from this container.
+tahnur-nuraiz/img/
