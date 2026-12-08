@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: tahnur-nuraiz-telegram-bots
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python supervisor.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      # Secrets — no values here. The owner types them in the Render
+      # dashboard (Environment > Add Environment Variable, marked Secret).
+      - key: TN_BOT_TOKEN
+        sync: false
+      - key: PH_BOT_TOKEN
+        sync: false
+      # Non-secret values, safe to keep in the repo.
+      - key: ADMIN_CHAT_ID
+        value: "8796333833"
+      - key: ADMIN_USERNAME
+        value: TahNur_Nuraiz
+      - key: MINI_APP_URL
+        value: https://tahnur-nuraiz.vercel.app
+      - key: PH_MINI_APP_URL
+        value: https://tahnurnuraiz.github.io/practical-hub-miniapp/

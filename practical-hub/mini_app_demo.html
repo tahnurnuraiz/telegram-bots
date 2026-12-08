@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Practical Hub — By TahNur Nuraiz</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --cream: #f6f1e7;
+    --cream2: #fbf8f1;
+    --card: #fffdf7;
+    --ink: #1d2b26;
+    --muted: #6d7a72;
+    --teal: #0f5b4d;
+    --teal-dark: #0a4238;
+    --teal-soft: #e2efea;
+    --gold: #b9975b;
+    --gold-soft: #f3ead3;
+    --border: #e3dcc8;
+    --green: #2e7d4f;
+    --red: #b3261e;
+    --serif: Georgia, "Playfair Display", "Times New Roman", serif;
+    --sans: -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    background-image: radial-gradient(ellipse 220px 90px at 92% 0%, rgba(15,91,77,.08), transparent 70%),
+                      radial-gradient(ellipse 200px 90px at 4% 12%, rgba(185,151,91,.10), transparent 70%);
+    color: var(--ink);
+    padding-bottom: 40px;
+  }
+  h1, h2, h3 { font-family: var(--serif); letter-spacing: .2px; }
+  button, input, textarea, select { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  /* Hero — deep teal, gold rule, academic */
+  header.hero {
+    text-align: center;
+    padding: 26px 16px 20px;
+    background: linear-gradient(180deg, var(--teal), var(--teal-dark));
+    color: #f6f1e7;
+  }
+  .mono {
+    width: 84px; height: 84px; margin: 0 auto 12px;
+    border: 1px solid var(--gold); border-radius: 50%;
+    outline: 1px solid var(--gold); outline-offset: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.06);
+  }
+  .mono span { font-family: var(--serif); font-size: 26px; letter-spacing: 1px; color: #f6f1e7; }
+  .mono small { font-family: var(--serif); font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #d8c9a3; margin-top: 2px; }
+  header.hero h1 { font-size: 27px; font-weight: 700; }
+  header.hero .tagline { font-family: var(--serif); font-style: italic; font-size: 14px; color: #cfe3dc; margin-top: 5px; line-height: 1.5; }
+  header.hero .meta { font-size: 12px; color: #a9c4b8; margin-top: 9px; letter-spacing: .3px; }
+  header.hero .price-pill {
+    display: inline-block; margin-top: 12px;
+    background: var(--gold); color: #241d0c; font-weight: 700; font-size: 12px;
+    border-radius: 20px; padding: 7px 15px; letter-spacing: .3px;
+  }
+
+  section { margin: 14px 14px 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px;
+    box-shadow: 0 4px 14px rgba(29,43,38,.05);
+  }
+  .card h2 { font-size: 18px; margin-bottom: 6px; }
+  .card p.sub { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* Services */
+  .svc {
+    border: 1px solid var(--border); border-left: 4px solid var(--teal);
+    border-radius: 12px; padding: 12px; margin-top: 10px; background: #fff;
+  }
+  .svc h3 { font-size: 16px; }
+  .svc p { font-size: 13px; color: var(--muted); line-height: 1.55; margin-top: 4px; }
+  .svc .tags { font-size: 12px; color: var(--teal); margin-top: 6px; font-weight: 700; }
+
+  /* How it works — 3 steps */
+  .steps { display: grid; gap: 10px; margin-top: 10px; }
+  .step {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff;
+  }
+  .step .num {
+    flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--teal); color: #f6f1e7; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step h3 { font-size: 15px; }
+  .step p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+
+  /* Lead magnet — 7 prompts card (no prompt list, link to FB post) */
+  .lead {
+    background: var(--gold-soft); border: 1px solid #e0cf9f;
+    border-radius: 16px; padding: 14px;
+  }
+  .lead h2 { font-size: 17px; }
+  .lead p { font-size: 13px; color: #5c4d1f; line-height: 1.55; margin-top: 5px; }
+  .lead a {
+    display: inline-block; margin-top: 10px; padding: 10px 16px;
+    background: var(--teal); color: #f6f1e7; border-radius: 12px;
+    font-size: 14px; font-weight: 700; text-decoration: none;
+  }
+
+  /* Form */
+  form label { display: block; font-size: 12px; font-weight: 700; margin: 12px 0 4px; }
+  form label:first-of-type { margin-top: 8px; }
+  form input, form textarea, form select {
+    width: 100%; padding: 11px 12px; font-size: 14px;
+    border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  form input:focus, form textarea:focus, form select:focus {
+    border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(15,91,77,.15);
+  }
+  form textarea { min-height: 90px; resize: vertical; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    width: 100%; margin-top: 16px; padding: 13px; border: none; border-radius: 14px;
+    background: var(--teal); color: #f6f1e7; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.ghost {
+    background: #fff; color: var(--teal); border: 1px solid var(--teal);
+    margin-top: 10px;
+  }
+  #formMsg { font-size: 13px; margin-top: 10px; min-height: 18px; line-height: 1.5; }
+  #formMsg.err { color: var(--red); }
+  #formMsg.ok { color: var(--green); }
+
+  /* Profile — gold left border, like restaurant Mini App */
+  .profile {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 14px; padding: 12px 14px;
+    font-size: 13px; line-height: 1.55;
+    box-shadow: 0 4px 14px rgba(29,43,38,.05);
+  }
+  .profile h2 { font-size: 16px; margin-bottom: 4px; }
+  .profile .who { color: var(--muted); }
+  #profileMsg { font-size: 12px; color: var(--green); margin-top: 6px; min-height: 15px; }
+
+  footer {
+    margin: 18px 14px 0; text-align: center;
+    font-size: 12px; color: var(--muted); line-height: 1.7;
+  }
+  footer a { color: var(--teal); font-weight: 700; text-decoration: none; }
+  .outside {
+    background: #fdf3e3; color: #6b5316; border: 1px solid #e8d9b8;
+    margin: 14px 14px 0; padding: 11px 13px; border-radius: 12px;
+    font-size: 13px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="mono"><span>PH</span><small>Practical Hub</small></div>
+  <h1>Practical Hub</h1>
+  <p class="tagline">By TahNur Nuraiz — Struggling with your assignments or practical work?
+    Send us your instructions and references — our experts will professionally
+    handle every task to ensure your academic success! Insha Allah.</p>
+  <p class="meta">📚 HSC &bull; Medical &bull; Honours &bull; Biology &bull; Physics &bull; Chemistry</p>
+  <span class="price-pill">💰 Price: kaj dekhe confirm kora hobe</span>
+</header>
+
+<div id="outsideNote" class="outside" style="display:none">
+  Apni Telegram er baire ei page ta khulechen — ekhan theke request pathano jabe na.
+  Request korte Telegram e Practical Hub bot khulun, ba Facebook page e message din.
+</div>
+
+<section class="card">
+  <h2>📚 Amader Services</h2>
+  <p class="sub">Practical ar assignment er tension ar apnar na — focus korun porashonay, kaj ta amra korbo.</p>
+
+  <div class="svc">
+    <h3>📘 Practical Khata</h3>
+    <p>HSC / Medical / Honours er practical khata — sundor kore, poriskar vabe sajano hobe, apnar instruction onujayi.</p>
+    <div class="tags">Biology &bull; Physics &bull; Chemistry</div>
+  </div>
+
+  <div class="svc">
+    <h3>📝 Assignment</h3>
+    <p>Assignment lekha — apnar topic ar instruction onujayi, reference soho, professional vabe toiri kora hobe.</p>
+    <div class="tags">Topic-wise &bull; Reference soho</div>
+  </div>
+
+  <div class="svc">
+    <h3>🔬 Lab Report / Practical</h3>
+    <p>Lab practical report — experiment, observation ar result soho sajano report toiri kora hobe.</p>
+    <div class="tags">Experiment &bull; Observation &bull; Result</div>
+  </div>
+
+  <div class="svc">
+    <h3>✨ Onno Kaj</h3>
+    <p>Uporer konotai na holeo cholbe — apnar kaj ta ki, seta request form e likhe pathan, owner dekhe janaben kora jabe kina.</p>
+    <div class="tags">Custom request</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🪜 Kivabe kaj korbe?</h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div><h3>Instruction pathan</h3><p>Nicher form e apnar kaj er details likhun — subject, topic, page, deadline ar instruction.</p></div></div>
+    <div class="step"><div class="num">2</div><div><h3>Price confirm hobe</h3><p>Owner kaj ta dekhe price ar delivery somporke apnake janaben. Kono fixed price nei — kaj er upor nirvor kore.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h3>Kaj peye jaben</h3><p>Price confirm hole kaj ta kora hobe ar apnake janano hobe. Reference file thakle Telegram chat e pathiye din.</p></div></div>
+  </div>
+</section>
+
+<section class="lead">
+  <h2>🤖 ChatGPT diye lekha aro valo korun</h2>
+  <p>“NEVER ask ChatGPT ‘Write like a Human’... Use these 7 prompts instead...” — amader Facebook page er post e 7 ta prompt er kotha bola ache. Details pete page er oi post ta dekhun — comment e likhun <b>TahNur</b>.</p>
+  <a href="https://www.facebook.com/Tahnurnuraiz.practicalhub" target="_blank" rel="noopener">📘 Facebook page e post ta dekhun</a>
+</section>
+
+<section class="profile">
+  <h2>👤 Amar Profile</h2>
+  <p class="who" id="profileWho">Telegram diye khulle apnar porichoy ekhane dekhabe.</p>
+  <label for="pName">Nam</label>
+  <input id="pName" type="text" autocomplete="name" placeholder="Apnar nam">
+  <label for="pPhone">Phone number</label>
+  <input id="pPhone" type="tel" autocomplete="tel" placeholder="01989xxxxxx">
+  <button class="btn ghost" id="saveProfile" type="button">Profile save korun</button>
+  <div id="profileMsg"></div>
+</section>
+
+<section class="card">
+  <h2>📝 Request Form</h2>
+  <p class="sub">Form ta puron korun — submit korlei request ta bot e jabe ar owner dekhte paben. Reference chobi / file thakle submit er por Telegram chat e pathiye din.</p>
+
+  <form id="reqForm">
+    <label for="fName">Apnar nam *</label>
+    <input id="fName" type="text" autocomplete="name" placeholder="Apnar nam" required>
+
+    <label for="fPhone">Phone number *</label>
+    <input id="fPhone" type="tel" autocomplete="tel" placeholder="01989xxxxxx" required>
+
+    <label for="fService">Service *</label>
+    <select id="fService" required>
+      <option value="practical">📘 Practical Khata</option>
+      <option value="assignment">📝 Assignment</option>
+      <option value="lab">🔬 Lab Report / Practical</option>
+      <option value="other">✨ Onno Kaj</option>
+    </select>
+
+    <label for="fSubject">Subject *</label>
+    <input id="fSubject" type="text" placeholder="Jemon: Biology, Physics, Chemistry" required>
+
+    <div class="row">
+      <div>
+        <label for="fLevel">Class / Level *</label>
+        <select id="fLevel" required>
+          <option value="HSC">HSC</option>
+          <option value="Medical">Medical</option>
+          <option value="Honours">Honours</option>
+          <option value="Onno">Onno</option>
+        </select>
+      </div>
+      <div>
+        <label for="fPages">Page / Quantity</label>
+        <input id="fPages" type="text" placeholder="Jemon: 10 page">
+      </div>
+    </div>
+
+    <label for="fTopic">Topic / Title *</label>
+    <input id="fTopic" type="text" placeholder="Jemon: Photosynthesis practical" required>
+
+    <label for="fDeadline">Deadline</label>
+    <input id="fDeadline" type="text" placeholder="Jemon: 15 Dec 2026, ba 3 din er moddhe">
+
+    <label for="fInstructions">Instruction *</label>
+    <textarea id="fInstructions" placeholder="Kaj ta kivabe korte hobe, kono special niom thakle setao likhun..." required></textarea>
+    <p class="hint">Reference chobi / file thakle submit er por ei chat e pathiye din — bot segulo owner ke janabe.</p>
+
+    <button class="btn" id="submitBtn" type="submit">✅ Request pathan</button>
+    <div id="formMsg"></div>
+  </form>
+</section>
+
+<footer>
+  📘 Facebook: <a href="https://www.facebook.com/Tahnurnuraiz.practicalhub" target="_blank" rel="noopener">Practical Hub - By TahNur Nuraiz</a><br>
+  📱 WhatsApp: <a href="https://wa.me/8801989999898" target="_blank" rel="noopener">+8801989999898</a> (confirm kora hoyni)<br>
+  ✈️ Telegram: <a href="https://t.me/TahNur_Nuraiz" target="_blank" rel="noopener">@TahNur_Nuraiz</a><br>
+  💰 Price: kaj dekhe confirm kora hobe — kono fixed price nei.
+</footer>
+
+<script>
+(function () {
+  var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+  // Telegram identity (initData theke): alada sign-up lage na, etai user er porichoy.
+  var tgUser = null;
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    tgUser = tg.initDataUnsafe.user;
+    var who = document.getElementById("profileWho");
+    if (who) {
+      var nm = (tgUser.first_name || "") + " " + (tgUser.last_name || "");
+      who.textContent = "Telegram: " + nm.trim() + (tgUser.username ? " (@" + tgUser.username + ")" : "");
+    }
+  } else {
+    document.getElementById("outsideNote").style.display = "block";
+  }
+
+  // --- Profile / sign-up: Telegram identity + CloudStorage ---
+  // Alada kore sign-up korte hoy na: nam/phone ekbar dile Telegram
+  // CloudStorage e save hoy (kono alada server lage na), porer bar Mini App
+  // khulle auto load hoy. Telegram er baire localStorage fallback.
+  var PROFILE_KEY = "ph_profile";
+  function storeGet(key, cb) {
+    if (tg && tg.CloudStorage && tg.CloudStorage.getItem) {
+      tg.CloudStorage.getItem(key, function (err, val) { cb(err ? null : val); });
+    } else {
+      try { cb(window.localStorage.getItem(key)); } catch (e) { cb(null); }
+    }
+  }
+  function storeSet(key, val, cb) {
+    if (tg && tg.CloudStorage && tg.CloudStorage.setItem) {
+      tg.CloudStorage.setItem(key, val, function (err) { if (cb) cb(!err); });
+    } else {
+      try { window.localStorage.setItem(key, val); if (cb) cb(true); } catch (e) { if (cb) cb(false); }
+    }
+  }
+  function loadProfile() {
+    storeGet(PROFILE_KEY, function (val) {
+      if (!val) return;
+      try {
+        var p = JSON.parse(val);
+        if (p.name) { document.getElementById("pName").value = p.name; document.getElementById("fName").value = p.name; }
+        if (p.phone) { document.getElementById("pPhone").value = p.phone; document.getElementById("fPhone").value = p.phone; }
+      } catch (e) {}
+    });
+  }
+  loadProfile();
+
+  document.getElementById("saveProfile").addEventListener("click", function () {
+    var name = document.getElementById("pName").value.trim();
+    var phone = document.getElementById("pPhone").value.trim();
+    var msg = document.getElementById("profileMsg");
+    if (name.length < 2) { msg.textContent = "Nam ta likhun, please."; msg.style.color = "#b3261e"; return; }
+    if (phone.replace(/\D/g, "").length < 11) { msg.textContent = "Phone number ta thik moto din."; msg.style.color = "#b3261e"; return; }
+    storeSet(PROFILE_KEY, JSON.stringify({ name: name, phone: phone }), function (ok) {
+      msg.style.color = ok ? "#2e7d4f" : "#b3261e";
+      msg.textContent = ok ? "✅ Profile save hoyeche — porer bar ar likhte hobe na." : "Profile save kora jayni — abar try korun.";
+      if (ok) {
+        document.getElementById("fName").value = name;
+        document.getElementById("fPhone").value = phone;
+      }
+    });
+  });
+
+  // --- Submit: sendData diye bot e pathano ---
+  document.getElementById("reqForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var msg = document.getElementById("formMsg");
+    var btn = document.getElementById("submitBtn");
+    var name = document.getElementById("fName").value.trim();
+    var phone = document.getElementById("fPhone").value.trim();
+    var service = document.getElementById("fService").value;
+    var subject = document.getElementById("fSubject").value.trim();
+    var level = document.getElementById("fLevel").value;
+    var topic = document.getElementById("fTopic").value.trim();
+    var pages = document.getElementById("fPages").value.trim();
+    var deadline = document.getElementById("fDeadline").value.trim();
+    var instructions = document.getElementById("fInstructions").value.trim();
+
+    function fail(t) { msg.textContent = t; msg.className = "err"; }
+    if (name.length < 2) return fail("Nam ta likhun, please.");
+    if (phone.replace(/\D/g, "").length < 11) return fail("Phone number ta thik moto din — kompokkhe 11 digit hote hobe.");
+    if (subject.length < 2) return fail("Subject ta likhun, please (jemon: Biology, Physics, Chemistry).");
+    if (topic.length < 2) return fail("Topic / title ta likhun, please.");
+    if (instructions.length < 3) return fail("Instruction ta ektu details e likhun, please.");
+
+    // Profile o save kore rakha — porer bar ar likhte hobe na.
+    storeSet(PROFILE_KEY, JSON.stringify({ name: name, phone: phone }), function () {});
+
+    var payload = {
+      type: "request",
+      name: name, phone: phone, service: service, subject: subject,
+      level: level, topic: topic, pages: pages, deadline: deadline,
+      instructions: instructions,
+      tg_user: tgUser || null
+    };
+
+    // Telegram er vitore hole sendData — bot reply te request ID dibe,
+    // Mini App tarpor nije thekei bondho hoye jabe.
+    var sent = false;
+    if (tg && typeof tg.sendData === "function") {
+      try { tg.sendData(JSON.stringify(payload)); sent = true; } catch (err) { sent = false; }
+    }
+    if (sent) {
+      msg.textContent = "✅ Request pathano hoyeche — bot e reply asbe, Insha Allah.";
+      msg.className = "ok";
+      btn.disabled = true;
+      setTimeout(function () { try { tg.close(); } catch (err) {} }, 1200);
+    } else {
+      msg.textContent = "Telegram er baire theke request pathano jabe na — Telegram e bot khule request korun, ba Facebook page e message din.";
+      msg.className = "err";
+    }
+  });
+})();
+</script>
+</body>
+</html>

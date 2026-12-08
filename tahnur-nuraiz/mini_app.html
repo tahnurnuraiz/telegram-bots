@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tahnur Nuraiz — Menu &amp; Order</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --cream: #f7f2e9;
+    --cream2: #faf6ee;
+    --card: #fffdf8;
+    --ink: #1c1a17;
+    --muted: #7a7268;
+    --accent: #c96a8b;
+    --accent-soft: #f3dfe6;
+    --accent-dark: #a44e6e;
+    --gold: #b9975b;
+    --border: #e8ddcb;
+    --green: #2e7d4f;
+    --serif: Georgia, "Playfair Display", "Times New Roman", serif;
+    --sans: -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    background-image: radial-gradient(ellipse 220px 90px at 92% 0%, rgba(215,127,158,.10), transparent 70%),
+                      radial-gradient(ellipse 200px 90px at 4% 12%, rgba(185,151,91,.08), transparent 70%);
+    color: var(--ink);
+    padding-bottom: 230px;
+  }
+  h1, h2, h3 { font-family: var(--serif); letter-spacing: .2px; }
+  button, input, textarea { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Hero header — cream, serif, circular T&N monogram */
+  header.hero {
+    text-align: center;
+    padding: 22px 16px 18px;
+    background: linear-gradient(180deg, var(--cream2), var(--cream));
+    border-bottom: 1px solid var(--border);
+  }
+  .mono {
+    width: 84px; height: 84px; margin: 0 auto 10px;
+    border: 1px solid var(--gold); border-radius: 50%;
+    outline: 1px solid var(--gold); outline-offset: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--card);
+  }
+  .mono span { font-family: var(--serif); font-size: 26px; letter-spacing: 1px; color: var(--ink); }
+  .mono small { font-family: var(--serif); font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  header.hero h1 { font-size: 28px; font-weight: 700; }
+  header.hero .tagline { font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--muted); margin-top: 4px; }
+  header.hero .meta { font-size: 12px; color: var(--muted); margin-top: 8px; letter-spacing: .3px; }
+  header.hero .offer {
+    display: inline-block; margin-top: 10px;
+    background: var(--ink); color: #faf6ee; font-weight: 700; font-size: 12px;
+    border-radius: 20px; padding: 6px 14px; letter-spacing: .3px;
+  }
+  header.hero .blossom { font-size: 13px; letter-spacing: 6px; margin-top: 10px; opacity: .85; }
+  .closed {
+    background: #fdf3e3; color: #6b5316; border: 1px solid #e8d9b8;
+    margin: 14px 14px 0; padding: 11px 13px; border-radius: 12px;
+    font-size: 13px; line-height: 1.5;
+  }
+  /* Profile — elegant card, gold rule */
+  .profile {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    margin: 14px 14px 0; padding: 12px 14px; border-radius: 14px;
+    font-size: 13px; line-height: 1.55;
+    box-shadow: 0 4px 14px rgba(28,26,23,.05);
+  }
+  .profile h2 { font-size: 16px; margin-bottom: 4px; }
+  .profile .who { color: var(--muted); }
+  .profile label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 3px; }
+  .profile input, .profile textarea {
+    width: 100%; padding: 10px 11px; font-size: 14px;
+    border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  .profile input:focus, .profile textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(201,106,139,.15); }
+  .profile .btn { padding: 11px; font-size: 14px; }
+  #profileMsg { font-size: 12px; color: var(--green); margin-top: 6px; min-height: 15px; }
+  /* Sticky browse bar: search + category chips */
+  .browsebar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(247,242,233,.96);
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .toolbar input {
+    width: 100%; padding: 11px 13px;
+    border: 1px solid var(--border); border-radius: 14px;
+    font-size: 15px; background: #fff; color: var(--ink);
+  }
+  .toolbar input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(201,106,139,.15); }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; border: 1px solid #d9cbb2; background: #fff; color: var(--ink);
+    border-radius: 20px; padding: 7px 14px; font-size: 13px; cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .chip.active { background: var(--ink); color: #faf6ee; border-color: var(--ink); }
+  .fullbtn {
+    width: 100%; margin-top: 8px; padding: 11px; border: none; border-radius: 14px;
+    background: var(--ink); color: #faf6ee; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .fmhead {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .fmhead strong { font-family: var(--serif); font-size: 17px; }
+  .fmhead span { font-size: 12px; color: var(--muted); }
+  .fmhead button {
+    flex: 0 0 auto; border: 1px solid var(--border); background: #fff; color: var(--ink);
+    border-radius: 20px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+  }
+  .fmsec { display: grid; gap: 14px; }
+  .fmsec h2 { font-family: var(--serif); font-size: 19px; margin: 8px 2px 0; }
+  #menu { padding: 12px 14px; display: grid; gap: 14px; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .dish {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    overflow: hidden; display: flex; align-items: stretch;
+    box-shadow: 0 6px 18px rgba(28,26,23,.06);
+    animation: fadeUp .35s ease both;
+  }
+  .dish img { width: 96px; height: 96px; object-fit: cover; flex: 0 0 96px; margin: 12px 0 12px 12px; border-radius: 14px; }
+  .dish .noimg {
+    width: 96px; height: 96px; flex: 0 0 96px; margin: 12px 0 12px 12px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; background: linear-gradient(135deg, var(--accent-soft), #fbf0e4);
+  }
+  .dish .body { padding: 13px 14px; flex: 1; min-width: 0; }
+  .dish h3 { font-size: 16px; line-height: 1.3; }
+  .dish .bn { font-size: 13px; color: var(--muted); }
+  .dish .desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .dish .tag {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    color: var(--accent-dark); background: var(--accent-soft);
+    border-radius: 10px; padding: 2px 7px; margin-top: 5px;
+  }
+  .dish .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .dish .price { font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--accent-dark); }
+  .qty { display: flex; align-items: center; gap: 8px; }
+  .qty button {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--accent); background: #fff;
+    color: var(--accent-dark); font-size: 17px; font-weight: 700;
+    cursor: pointer; transition: transform .15s ease, background .15s ease;
+  }
+  .qty button:active { transform: scale(.9); }
+  .qty button.add { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .qty span { min-width: 18px; text-align: center; font-weight: 700; }
+  .empty { text-align: center; color: var(--muted); padding: 24px; font-size: 14px; }
+
+  /* Cart + checkout — fixed bottom sheet, rounded top */
+  #cartbar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: var(--card);
+    border-top: 1px solid var(--border); border-radius: 22px 22px 0 0;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 28px rgba(28,26,23,.14);
+    z-index: 20;
+  }
+  #cartbar h2 { font-size: 17px; margin-bottom: 6px; }
+  #cartlines { font-size: 13px; line-height: 1.55; max-height: 84px; overflow-y: auto; }
+  #bill { font-size: 13px; line-height: 1.55; margin-top: 6px; }
+  #bill .total { font-family: var(--serif); font-size: 18px; font-weight: 700; }
+  #bill .free { color: var(--green); font-weight: 700; }
+  #bill .muted { color: var(--muted); }
+  .steps { display: flex; gap: 6px; margin: 8px 0 2px; }
+  .step {
+    flex: 1; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .3px;
+    color: var(--muted); background: var(--cream); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 2px;
+  }
+  .step.on { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent); }
+  .pbar-wrap { margin-top: 8px; }
+  .pbar-text { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .pbar-text.done { color: var(--green); font-weight: 700; }
+  .pbar { height: 8px; background: #eee2d3; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .pfill { height: 100%; background: linear-gradient(90deg, #d77f9e, var(--gold)); border-radius: 99px; transition: width .4s ease; }
+  #checkout { display: none; margin-top: 10px; }
+  #checkout.open { display: block; }
+  #checkout label { display: block; font-size: 12px; font-weight: 700; margin: 8px 0 3px; }
+  #checkout input, #checkout textarea {
+    width: 100%; padding: 10px 11px; font-size: 14px;
+    border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  #checkout input:focus, #checkout textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(201,106,139,.15); }
+  .payrow { display: flex; gap: 8px; margin-top: 4px; }
+  .payrow label {
+    flex: 1; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 6px; font-size: 13px; text-align: center; cursor: pointer;
+    margin: 0 !important; font-weight: 600 !important;
+  }
+  .payrow input { display: none; }
+  .payrow input:checked + span { color: var(--accent-dark); }
+  .payrow label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .bkash-note { font-size: 12px; color: var(--muted); line-height: 1.55; margin-top: 8px; }
+  .btn {
+    width: 100%; border: 0; border-radius: 12px;
+    background: var(--ink); color: #faf6ee;
+    font-size: 16px; font-weight: 700;
+    padding: 13px; margin-top: 10px; cursor: pointer;
+    transition: opacity .15s ease, transform .15s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  #err { color: #b3261e; font-size: 13px; margin-top: 8px; min-height: 16px; }
+  #success { display: none; padding: 18px 14px; }
+  #success h2 { color: var(--green); font-size: 19px; margin-bottom: 8px; }
+  #success p { font-size: 14px; line-height: 1.55; margin-bottom: 8px; }
+  #success a.wa {
+    display: block; text-align: center; background: #25d366; color: #fff;
+    border-radius: 12px; padding: 13px; font-weight: 700; text-decoration: none;
+    margin-top: 10px;
+  }
+  footer { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; padding: 16px 14px 8px; }
+  footer strong { color: var(--ink); font-family: var(--serif); }
+  /* Owner Panel: sudhu owner dekhbe (Telegram e). Customer ra eta dekhbe na. */
+  .ownerbar { display: none; margin: 12px 14px 0; padding: 12px; border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 12px; }
+  .ownerbar.on { display: block; }
+  .ownerbar h2 { font-size: 16px; margin-bottom: 6px; }
+  .ownerbar p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+  .ownerbtn { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 700; cursor: pointer; margin-right: 6px; }
+  .ownerbtn.off { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .dish.off { opacity: .55; }
+  .dish .offbadge { display: inline-block; background: #b3261e; color: #fff; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 2px 7px; margin-left: 6px; }
+  .availbtn { border: 1px solid var(--ink); background: #fff; border-radius: 9px; padding: 6px 10px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .availbtn.isoff { background: #b3261e; border-color: #b3261e; color: #fff; }
+  #ownerMsg { font-size: 13px; margin-top: 8px; min-height: 16px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="mono" aria-hidden="true"><span>T&amp;N</span><small>Tahnur Nuraiz</small></div>
+  <h1>Tahnur Nuraiz</h1>
+  <p class="tagline">The aura of Diafa — Ghorer swader Bangla khabar</p>
+  <div class="meta">📍 Shonir Akhra, Dhaka &nbsp;•&nbsp; ⭐ 4.8 &nbsp;•&nbsp; ⏱️ 25–35 min</div>
+  <span class="offer">🎁 600+ takar order e 15% discount</span>
+  <div class="blossom" aria-hidden="true">🌸 &nbsp;🌸 &nbsp;🌸</div>
+</header>
+
+<div class="closed">
+  ⚠️ <b>Ekhon restaurant bondho ache</b> (temporarily closed since 6 Dec 2026).
+  Ekhon order nibo na — eta <b>test / demo order</b> hisebe jabe. Khullei asol order neya jabe.
+</div>
+
+<!-- Owner Panel: sudhu owner (Telegram e) dekhte paben. Customer ra eta dekhbe na. -->
+<div class="ownerbar" id="ownerBar">
+  <h2>👑 Owner Panel</h2>
+  <p>Apni owner hisebe Mini App khulechen. Je item available na, seta <b>Off</b> korun — customer ra oi item ta menu te ar dekhbe na, ar order o korte parbe na. Abar available hole <b>On</b> korun. Save korle bot keo janano hobe.</p>
+  <button class="ownerbtn" id="ownerToggleBtn" type="button">👑 Owner mode: Off item gulo dekhan</button>
+  <button class="ownerbtn off" id="ownerSaveBtn" type="button" style="display:none">💾 Save korun</button>
+  <div id="ownerMsg"></div>
+</div>
+
+<!-- Profile / sign-up: alada account lagbe na. Telegram ei apnar identity.
+     Nam / phone / address ekbar dile Telegram CloudStorage e save hobe,
+     porer bar Mini App khulle nijei load hobe. -->
+<div class="profile" id="profileBox">
+  <h2>👤 Amar Profile</h2>
+  <div class="who" id="tgWho">Telegram e khulle apnar identity ekhane dekhabe.</div>
+  <div id="profileFields">
+    <label for="pName">Nam</label>
+    <input id="pName" type="text" autocomplete="name" placeholder="Apnar nam likhun">
+    <label for="pPhone">Phone number</label>
+    <input id="pPhone" type="tel" autocomplete="tel" placeholder="01989xxxxxx">
+    <label for="pAddress">Delivery address</label>
+    <textarea id="pAddress" rows="2" placeholder="Area, house, road — jemon: Shonir Akhra, Paterbag"></textarea>
+    <button class="btn" id="saveProfileBtn" type="button">💾 Profile save korun</button>
+    <div id="profileMsg"></div>
+  </div>
+</div>
+
+<div class="browsebar">
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Khujun — jemon: Kacchi, Ilish, Beef…">
+  </div>
+  <button class="fullbtn" id="fullBtn" type="button">📖 Puro Menu dekhun (235 ta)</button>
+  <div class="cats" id="cats"></div>
+</div>
+<div id="menu"></div>
+
+<div id="cartbar">
+  <h2>🛒 Amar Cart <span id="cartcount"></span></h2>
+  <div id="cartlines">Cart khali — menu theke dish add korun.</div>
+  <div id="bill"></div>
+  <div id="discProgress"></div>
+  <div id="delProgress"></div>
+  <div class="steps" aria-hidden="true"><span class="step on">1 · Cart</span><span class="step">2 · Details</span><span class="step">3 · Payment</span></div>
+  <button class="btn ghost" id="checkoutBtn" type="button">Checkout — Nam / Address din</button>
+
+  <form id="checkout" novalidate>
+    <label for="fName">Apnar nam</label>
+    <input id="fName" type="text" autocomplete="name" placeholder="Apnar nam likhun">
+    <label for="fPhone">Phone number</label>
+    <input id="fPhone" type="tel" autocomplete="tel" placeholder="01989xxxxxx">
+    <label for="fAddress">Delivery address</label>
+    <textarea id="fAddress" rows="2" placeholder="Area, house, road — jemon: Shonir Akhra, Paterbag"></textarea>
+    <label>Payment method</label>
+    <div class="payrow">
+      <label><input type="radio" name="pay" value="cod" checked><span>💵 Cash on Delivery</span></label>
+      <label><input type="radio" name="pay" value="bkash"><span>📱 bKash</span></label>
+    </div>
+    <p class="bkash-note">Order dewar por owner apnake call kore confirm korben. bKash hole 01989999898 e direct payment, ba 01638032868 e Send Money korun — payment kore TrxID ta bot e pathaben. Cash on Delivery hole delivery er somoy taka diben.</p>
+    <div id="err"></div>
+    <button class="btn" id="confirmBtn" type="submit">✅ Confirm Order</button>
+  </form>
+</div>
+
+<div id="success">
+  <h2>🎉 Order pathano hoyeche! (Test/Demo)</h2>
+  <p id="successText"></p>
+  <p>Order ID ar bill er summary bot theke Telegram e o asbe.</p>
+  <a class="wa" id="waLink" href="#" target="_blank" rel="noopener">WhatsApp e order ta pathao</a>
+  <button class="btn ghost" id="againBtn" type="button">Abar order korun</button>
+</div>
+
+<footer><strong>Tahnur Nuraiz</strong> — The aura of Diafa<br>Jogajog korun: WhatsApp +8801989999898 &nbsp;•&nbsp; Telegram: @TahNurNuraiz_bot &nbsp;•&nbsp; Call: 01989999898<br>Delivery ৳40, 1000+ hole FREE &nbsp;•&nbsp; Minimum order ৳150</footer>
+
+<script>
+"use strict";
+// Telegram WebApp SDK — safe even when opened in a normal browser.
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if (tg) {
+  try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch (e) {}
+}
+
+// --- Menu: exact copy of bot.py / app.py (id, name, bn, price, category) ---
+var MENU = [
+  {"id": 1, "name": "Egg Khichuri (Half)", "bn": "", "desc": "", "price": 90, "price_text": "90 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 2, "name": "Egg Omelet Khichuri (Half)", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 3, "name": "Farm Chicken (Leg Piece) Khichuri(Half)", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 4, "name": "Local Chicken Half Khichuri", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 5, "name": "Shonali Chicken (Leg Piece) Half Khichuri", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 6, "name": "Duck Meats (1Ps) Half Khichuri", "bn": "", "desc": "", "price": 200, "price_text": "200 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 7, "name": "Cow Meats (1Ps) Half Khichuri", "bn": "", "desc": "", "price": 200, "price_text": "200 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 8, "name": "Goat Meats (1Ps) Half Khichuri", "bn": "", "desc": "", "price": 200, "price_text": "200 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 9, "name": "Egg Polao (Half)", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 10, "name": "Farm Chicken Half Polao", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 11, "name": "Local Chicken Half Polao", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 12, "name": "Shonali Chicken Half Polao", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 13, "name": "Half Polao With (1Ps) Cow Meats Bhuna", "bn": "", "desc": "", "price": 200, "price_text": "200 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 14, "name": "Half Polao With (1Ps) Goat Meats Bhuna", "bn": "", "desc": "", "price": 230, "price_text": "230 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 15, "name": "Farm Chicken Biryani", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 16, "name": "Local/Shonali Chicken Biryani", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 17, "name": "Cow Meats Half Tehari", "bn": "", "desc": "", "price": 200, "price_text": "200 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 18, "name": "Goat Meats Half Tehari", "bn": "", "desc": "", "price": 230, "price_text": "230 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 19, "name": "Cow Meats Half Kacchi", "bn": "", "desc": "", "price": 250, "price_text": "250 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 20, "name": "Goat Meats Half Kacchi", "bn": "", "desc": "", "price": 270, "price_text": "270 TK", "cat": "Heavy Food", "tag": "", "emoji": "🍛"},
+  {"id": 21, "name": "Chicken Bhuna", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 22, "name": "Chicken Thin Curry", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 23, "name": "Lentil Chicken", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 24, "name": "Chicken Spicy Gravy", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 25, "name": "Chicken Chili Onion", "bn": "", "desc": "", "price": 160, "price_text": "160 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 26, "name": "Chicken Masala", "bn": "", "desc": "", "price": 160, "price_text": "160 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 27, "name": "Sweet Chicken", "bn": "", "desc": "", "price": 160, "price_text": "160 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 28, "name": "Achari Chicken", "bn": "", "desc": "", "price": 170, "price_text": "170 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 29, "name": "Chicken Vegetable", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 30, "name": "Leyar / kok Murgi Bhuna", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 31, "name": "Shonali Chicken Bhuna", "bn": "", "desc": "", "price": 210, "price_text": "210 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 32, "name": "Local Chickens Bhuna", "bn": "", "desc": "", "price": 250, "price_text": "250 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 33, "name": "Local Chickens Potato Curry", "bn": "", "desc": "", "price": 250, "price_text": "250 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 34, "name": "Duck Bhuna", "bn": "", "desc": "", "price": 240, "price_text": "240 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 35, "name": "Cow Meat Spicy Curry", "bn": "", "desc": "", "price": 220, "price_text": "220 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 36, "name": "Cow Meat & Potato Curry", "bn": "", "desc": "", "price": 230, "price_text": "230 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 37, "name": "Cow Meat Bhuna", "bn": "", "desc": "", "price": 220, "price_text": "220 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 38, "name": "Cow Meat Sweet Gravy", "bn": "", "desc": "", "price": 230, "price_text": "230 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 39, "name": "Cow Solid Liver and Potato Curry", "bn": "", "desc": "", "price": 220, "price_text": "220 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 40, "name": "Gorur Bot Bhuna", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 41, "name": "Goat Meat Spicy Curry", "bn": "", "desc": "", "price": 250, "price_text": "250 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 42, "name": "Goat Meat & Potato Gravy", "bn": "", "desc": "", "price": 250, "price_text": "250 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 43, "name": "Goat Meat Bhuna", "bn": "", "desc": "", "price": 250, "price_text": "250 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 44, "name": "Chagoler Bot Bhuna", "bn": "", "desc": "", "price": 165, "price_text": "165 TK", "cat": "Meat & Chicken", "tag": "", "emoji": "🍗"},
+  {"id": 45, "name": "Pabda Fish Piece Fried", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 46, "name": "Pangash Fish Piece Fried", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 47, "name": "Koi Fish Piece Fried", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 48, "name": "Pangash Fish Curry (Bhuna/Jhol)", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 49, "name": "Rui Fish Piece Fried", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 50, "name": "Koi Fish Curry (Bhuna/Jhol)", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 51, "name": "Pabda Fish Curry (Bhuna/Jhol)", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 52, "name": "Shing Fish Curry (Bhuna/Jhol)", "bn": "", "desc": "", "price": 130, "price_text": "130 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 53, "name": "Taki Fish Curry (Bhuna/Jhol)", "bn": "", "desc": "", "price": 130, "price_text": "130 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 54, "name": "Rui Fish Curry (Bhuna/Jhol)", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 55, "name": "Hilsa Piece Fried", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 56, "name": "Prawn Piece Fried", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 57, "name": "Mustard Hilsa", "bn": "", "desc": "", "price": 220, "price_text": "220 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 58, "name": "Sweet Yogurt Hilsa", "bn": "", "desc": "", "price": 230, "price_text": "230 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 59, "name": "Spicy Hilsa Curry (Bhuna/Jhol)", "bn": "", "desc": "", "price": 230, "price_text": "230 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 60, "name": "Prawn Curry (Bhuna)", "bn": "", "desc": "", "price": 220, "price_text": "220 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 61, "name": "Rupchada Fish Piece Fried", "bn": "", "desc": "", "price": 350, "price_text": "350 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 62, "name": "Kachki Fish Bhuna", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 63, "name": "Chapila Fish Bhuna", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 64, "name": "Telapiya Fish Fried", "bn": "", "desc": "", "price": 90, "price_text": "90 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 65, "name": "Telapiya Fish Bhuna", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 66, "name": "Tengra Fish Bhuna", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 67, "name": "MashKalai Dal with Rui Fish Head", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Fish Item", "tag": "", "emoji": "🐟"},
+  {"id": 68, "name": "Farm Egg Boiled", "bn": "", "desc": "", "price": 35, "price_text": "35 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 69, "name": "Farm Egg Fried", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 70, "name": "Farm Egg Poached", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 71, "name": "Farm Egg Scrambled", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 72, "name": "Farm Egg Curry (Bhuna)", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 73, "name": "Duck Egg Boiled", "bn": "", "desc": "", "price": 45, "price_text": "45 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 74, "name": "Duck Egg Fried", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 75, "name": "Duck Egg Poached", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 76, "name": "Duck Egg Scrambled", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 77, "name": "Duck Egg Curry (Bhuna)", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 78, "name": "Local Chicken Egg Boiled", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 79, "name": "Local Chicken Egg Fried", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 80, "name": "Local Chicken Egg Poached", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 81, "name": "Local Chicken Egg Scrambled", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 82, "name": "Local Chicken Egg Curry (Bhuna)", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Egg Item", "tag": "", "emoji": "🥚"},
+  {"id": 83, "name": "Mashed Chili", "bn": "", "desc": "", "price": 45, "price_text": "45 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 84, "name": "Mashed Potato", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 85, "name": "Mashed Egg", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 86, "name": "Mashed Garlic", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 87, "name": "Mashed Lentil", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 88, "name": "Mashed Potato & Egg", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 89, "name": "Mashed Bitter Gourd", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 90, "name": "Mashed Green Banana", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 91, "name": "Mashed Eggplant", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 92, "name": "Mashed Tomato", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 93, "name": "Mashed Black Cumin", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 94, "name": "Mashed Eggplant & Tomato", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 95, "name": "Mashed Beans", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 96, "name": "Mashed Okra", "bn": "", "desc": "", "price": 65, "price_text": "65 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 97, "name": "Mashed Dry Loitta Fish", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 98, "name": "Mashed Dry Chepa Fish", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 99, "name": "Mashed Dry Chingri Fish", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 100, "name": "Rui Fish Mashed", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 101, "name": "Pangash Fish Mashed", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 102, "name": "Chingri Fish Mashed", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 103, "name": "Ilish Fish Mashed (Vorta)", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Mashed Item", "tag": "", "emoji": "🥔"},
+  {"id": 104, "name": "Eggplant Fried", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 105, "name": "Wax Gourd Fried", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 106, "name": "Pointed Gourd Fried", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 107, "name": "Eggplant Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 108, "name": "Eggplant Stir-fry with Choto Chingri", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 109, "name": "Radish Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 110, "name": "Okra Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 111, "name": "Cauliflower Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 112, "name": "Turnip Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 113, "name": "Potato Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 114, "name": "Potato & Papaya Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 115, "name": "Potato & Bitter Gourd Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 116, "name": "Bitter Gourd Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 117, "name": "Sweet Pumpkin Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 118, "name": "Sweet Pumpkin Stir-fry with Choto Chingri", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 119, "name": "Pointed Gourd Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 120, "name": "Beans Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 121, "name": "Cabbage Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 122, "name": "Cabbage Stir-fry with Choto Chingri", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 123, "name": "Potato & Yardlong Bean Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 124, "name": "Egg & Snake Gourd Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 125, "name": "Mixed Vegetable Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 126, "name": "Teasle Gourd Stir-fry", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Fried & Stir-Fry", "tag": "", "emoji": "🍳"},
+  {"id": 127, "name": "Cauliflower & Egg Curry", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Curry", "tag": "", "emoji": "🍲"},
+  {"id": 128, "name": "Potato & Egg Curry", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Curry", "tag": "", "emoji": "🍲"},
+  {"id": 129, "name": "Bottle Gourd & Prawn Curry", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Curry", "tag": "", "emoji": "🍲"},
+  {"id": 130, "name": "Bottle Gourd & Hilsa Curry", "bn": "", "desc": "", "price": 230, "price_text": "230 TK", "cat": "Curry", "tag": "", "emoji": "🍲"},
+  {"id": 131, "name": "Mixed Vegetable Curry", "bn": "", "desc": "", "price": 90, "price_text": "90 TK", "cat": "Curry", "tag": "", "emoji": "🍲"},
+  {"id": 132, "name": "Cauliflower & Chicken Curry", "bn": "", "desc": "", "price": 180, "price_text": "180 TK", "cat": "Curry", "tag": "", "emoji": "🍲"},
+  {"id": 133, "name": "Vegetable & Hilsa Curry", "bn": "", "desc": "", "price": 240, "price_text": "240 TK", "cat": "Curry", "tag": "", "emoji": "🍲"},
+  {"id": 134, "name": "Bottle Gourd Flower Fry", "bn": "", "desc": "", "price": 30, "price_text": "30 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 135, "name": "Sweet Pumpkin Flower Fry", "bn": "", "desc": "", "price": 30, "price_text": "30 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 136, "name": "Lal Shak", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 137, "name": "Boitta Shak", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 138, "name": "Kolmi Shak", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 139, "name": "Mula Shak", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 140, "name": "Shorisha Shak", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 141, "name": "Palong Shak", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 142, "name": "Data Shak", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 143, "name": "Lau Patar Shak", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Shak/Parsley", "tag": "", "emoji": "🥬"},
+  {"id": 144, "name": "White Rice (Half)", "bn": "", "desc": "", "price": 30, "price_text": "30 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 145, "name": "White Rice (Full)", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 146, "name": "Panta Bhat (Water Rice)", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 147, "name": "Coarse Grain Rice", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 148, "name": "Vaja Bhat", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 149, "name": "Plain Khichuri", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 150, "name": "Plain Polao", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 151, "name": "Egg Fried Rice", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 152, "name": "Egg & Chicken Fried Rice", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 153, "name": "Boil Flour Breed", "bn": "", "desc": "", "price": 30, "price_text": "30 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 154, "name": "Paratha", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Rice & Bread", "tag": "", "emoji": "🍚"},
+  {"id": 155, "name": "Thin Lentil", "bn": "", "desc": "", "price": 45, "price_text": "45 TK", "cat": "Lentils", "tag": "", "emoji": "🫕"},
+  {"id": 156, "name": "Thick Lentil", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Lentils", "tag": "", "emoji": "🫕"},
+  {"id": 157, "name": "Vegetable Lentil", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Lentils", "tag": "", "emoji": "🫕"},
+  {"id": 158, "name": "Tomato Lentil", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Lentils", "tag": "", "emoji": "🫕"},
+  {"id": 159, "name": "Bottle Gourd Lentil", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Lentils", "tag": "", "emoji": "🫕"},
+  {"id": 160, "name": "Soup Noodles", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 161, "name": "Egg Noodles", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 162, "name": "Vegetable Noodles", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 163, "name": "Vegetable, Egg, Chicken Noodles", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 164, "name": "Vegetable Soup", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 165, "name": "Chicken Soup", "bn": "", "desc": "", "price": 130, "price_text": "130 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 166, "name": "Chicken & Vegetable Soup", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 167, "name": "Chicken Chowmein", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 168, "name": "Boiled Chola (But)", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 169, "name": "Chola Bhuna (But)", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 170, "name": "Vegetable Roll", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 171, "name": "Chicken & Vegetable Roll", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 172, "name": "Vegetable Samucha", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 173, "name": "Chicken & Vegetable Samucha", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 174, "name": "French Fry", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 175, "name": "Chicken Fry", "bn": "", "desc": "", "price": 110, "price_text": "110 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 176, "name": "Chicken Pasta", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 177, "name": "Chicken Mini Burger", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 178, "name": "Sandwich", "bn": "", "desc": "", "price": 130, "price_text": "130 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 179, "name": "Fuchka", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 180, "name": "Chotpoti", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 181, "name": "Yogurt & Flattened Rice (Doi Chira)", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Snacks", "tag": "", "emoji": "🍟"},
+  {"id": 182, "name": "Homemade Salty Nimky (250Gram)", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 183, "name": "Homemade Egg Pitha (250Gram)", "bn": "", "desc": "", "price": 200, "price_text": "200 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 184, "name": "Homemade Chicken Ball (5Ps)", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 185, "name": "Homemade Chicken Momo (6Ps)", "bn": "", "desc": "", "price": 120, "price_text": "120 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 186, "name": "Homemade Haleem", "bn": "", "desc": "", "price": 200, "price_text": "200 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 187, "name": "Fulkopir Pakora", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 188, "name": "Lentil (Dal) Pakora", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 189, "name": "Vegetable Pakora", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 190, "name": "Alur Chop", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 191, "name": "Beguni", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 192, "name": "Salty Mera Pitha", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 193, "name": "Sweet Mera Pitha", "bn": "", "desc": "", "price": 70, "price_text": "70 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 194, "name": "Dim Chop", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 195, "name": "Steam Sesame (Til) Pitha", "bn": "", "desc": "", "price": 55, "price_text": "55 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 196, "name": "Soaked Chitoi Pitha", "bn": "", "desc": "", "price": 55, "price_text": "55 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 197, "name": "Bhapa Pitha", "bn": "", "desc": "", "price": 55, "price_text": "55 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 198, "name": "Teler Pitha", "bn": "", "desc": "", "price": 55, "price_text": "55 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 199, "name": "Patishapta Pitha", "bn": "", "desc": "", "price": 90, "price_text": "90 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 200, "name": "Coconut Puli Pitha", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 201, "name": "Chicken Puli Pitha", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 202, "name": "Cow's Meat Pitha Pitha", "bn": "", "desc": "", "price": 140, "price_text": "140 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 203, "name": "Dudh Puli Pitha", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Snacks and Side", "tag": "", "emoji": "🥟"},
+  {"id": 204, "name": "Bundia", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Desserts", "tag": "", "emoji": "🍰"},
+  {"id": 205, "name": "Cup Cake", "bn": "", "desc": "", "price": 130, "price_text": "130 TK", "cat": "Desserts", "tag": "", "emoji": "🍰"},
+  {"id": 206, "name": "Milk Lachha Shemai", "bn": "", "desc": "", "price": 130, "price_text": "130 TK", "cat": "Desserts", "tag": "", "emoji": "🍰"},
+  {"id": 207, "name": "Egg Pudding", "bn": "", "desc": "", "price": 150, "price_text": "150 TK", "cat": "Desserts", "tag": "", "emoji": "🍰"},
+  {"id": 208, "name": "Milk Lachha Special Shemai", "bn": "", "desc": "", "price": 160, "price_text": "160 TK", "cat": "Desserts", "tag": "", "emoji": "🍰"},
+  {"id": 209, "name": "Milk & Aromatic Rice Pudding (Payesh)", "bn": "", "desc": "", "price": 170, "price_text": "170 TK", "cat": "Desserts", "tag": "", "emoji": "🍰"},
+  {"id": 210, "name": "Coriander Chutney", "bn": "", "desc": "", "price": 30, "price_text": "30 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 211, "name": "Boiled Jolpai Bhorta", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 212, "name": "Jolpai Achar", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 213, "name": "Tamarind Pickle", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 214, "name": "Chaltar Achar", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 215, "name": "Tok Boroi Pickle", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 216, "name": "Wood Apple Bhorta", "bn": "", "desc": "", "price": 80, "price_text": "80 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 217, "name": "Am Er Achar", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 218, "name": "Am Vorta", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Pickle & Chutney", "tag": "", "emoji": "🥒"},
+  {"id": 219, "name": "Water (500ML/1Litre)", "bn": "", "desc": "", "price": 19, "price_text": "19/39 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 220, "name": "Mojo (500ML/1Litre)", "bn": "", "desc": "", "price": 29, "price_text": "29/59 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 221, "name": "Tea", "bn": "", "desc": "", "price": 15, "price_text": "15 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 222, "name": "Milk Tea", "bn": "", "desc": "", "price": 30, "price_text": "30 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 223, "name": "Malai Tea", "bn": "", "desc": "", "price": 50, "price_text": "50 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 224, "name": "Black Coffee", "bn": "", "desc": "", "price": 30, "price_text": "30 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 225, "name": "Milk Coffee", "bn": "", "desc": "", "price": 40, "price_text": "40 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 226, "name": "Lemonade", "bn": "", "desc": "", "price": 60, "price_text": "60 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 227, "name": "Cold Coffee", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 228, "name": "Lacchi", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 229, "name": "Chocolate Milkshake", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 230, "name": "Mango Juice", "bn": "", "desc": "", "price": 100, "price_text": "100 TK", "cat": "Water & Drinks", "tag": "", "emoji": "🥤"},
+  {"id": 231, "name": "One Time Fork & Spoon", "bn": "", "desc": "", "price": 5, "price_text": "5 TK", "cat": "Others", "tag": "", "emoji": "📦"},
+  {"id": 232, "name": "One Time Plate", "bn": "", "desc": "", "price": 10, "price_text": "10 TK", "cat": "Others", "tag": "", "emoji": "📦"},
+  {"id": 233, "name": "One Time Glass with lid", "bn": "", "desc": "", "price": 10, "price_text": "10 TK", "cat": "Others", "tag": "", "emoji": "📦"},
+  {"id": 234, "name": "One Time Box", "bn": "", "desc": "", "price": 10, "price_text": "10 TK", "cat": "Others", "tag": "", "emoji": "📦"},
+  {"id": 235, "name": "One Time Pot with Lid", "bn": "", "desc": "", "price": 15, "price_text": "15 TK", "cat": "Others", "tag": "", "emoji": "📦"}
+];
+// Category photos — one representative real food photo per category
+// (Unsplash). The owner's printed menu has names/prices only, no dish
+// photos, so dishes in the same category share that category's photo.
+// If a photo fails to load, the emoji tile is shown instead.
+var CAT_IMG = {
+  "Heavy Food": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=400&q=70",
+  "Meat & Chicken": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=400&q=70",
+  "Fish Item": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=70",
+  "Egg Item": "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=400&q=70",
+  "Mashed Item": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=400&q=70",
+  "Fried & Stir-Fry": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=400&q=70",
+  "Curry": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=400&q=70",
+  "Shak/Parsley": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=400&q=70",
+  "Rice & Bread": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=70",
+  "Lentils": "https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=400&q=70",
+  "Snacks": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=70",
+  "Snacks and Side": "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=400&q=70",
+  "Desserts": "https://images.unsplash.com/photo-1551024506-0bccd828d307?auto=format&fit=crop&w=400&q=70",
+  "Pickle & Chutney": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=70",
+  "Water & Drinks": "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=400&q=70",
+  "Others": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=400&q=70"
+};
+// Per-dish photos for signature dishes only (Unsplash, copyright-free,
+// square-cropped with w=400&h=400). Every URL was verified (HTTP 200,
+// image/jpeg) and the photo was looked at to check it matches the dish.
+// Dishes without an entry here keep their category photo (CAT_IMG).
+// No samosa item exists in the printed menu, and no good verified
+// Unsplash photo was found for Mustard Hilsa (57), Cow Meat Bhuna (37)
+// or Chicken Thin Curry (22) — the category photo already shows a
+// chicken curry for 22, so those stay on CAT_IMG.
+var DISH_IMG = {
+  // Khichuri (Half) — rice dish
+  1: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  2: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  3: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  4: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  5: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  6: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  7: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  8: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&h=400&q=70",
+  // Polao (Half) — white rice with curries
+  9: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=400&h=400&q=70",
+  10: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=400&h=400&q=70",
+  11: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=400&h=400&q=70",
+  12: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=400&h=400&q=70",
+  13: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=400&h=400&q=70",
+  14: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=400&h=400&q=70",
+  // Chicken Biryani — biryani plate with raita
+  15: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=400&h=400&q=70",
+  16: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=400&h=400&q=70",
+  // Tehari — biryani in a clay pot with raita
+  17: "img/tehari-cow.jpg",
+  18: "https://images.unsplash.com/photo-1642821373181-696a54913e93?auto=format&fit=crop&w=400&h=400&q=70",
+  // Kacchi — biryani plate with raita
+  19: "img/kachchi-cow.jpg",
+  20: "img/kachchi-goat.jpg",
+  // Egg Pudding + Payesh — creamy dessert in jars
+  207: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=400&h=400&q=70",
+  209: "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=400&h=400&q=70",
+  // Flow diye banano asol pic — Batch 18 (0 credit, 9 ta — 190 Alur Chop baki)
+  181: "img/doi-chira.jpg",
+  182: "img/salty-nimky.jpg",
+  183: "img/egg-pitha.jpg",
+  184: "img/chicken-ball.jpg",
+  185: "img/chicken-momo.jpg",
+  186: "img/haleem.jpg",
+  187: "img/fulkopir-pakora.jpg",
+  188: "img/dal-pakora.jpg",
+  189: "img/vegetable-pakora.jpg",
+  // Flow diye banano asol pic — Batch 19 (0 credit, tahnurnuraiz@gmail.com diye; 199 Patishapta baki — Flow high demand e 2 bar fail)
+  190: "img/alur-chop.jpg",
+  191: "img/beguni.jpg",
+  192: "img/salty-mera-pitha.jpg",
+  193: "img/sweet-mera-pitha.jpg",
+  194: "img/dim-chop.jpg",
+  195: "img/til-pitha.jpg",
+  196: "img/chitoi-pitha.jpg",
+  197: "img/bhapa-pitha.jpg",
+  198: "img/teler-pitha.jpg",
+  200: "img/coconut-puli-pitha.jpg",
+  // Flow diye banano asol pic — Batch 17 (0 credit)
+  171: "img/chicken-vegetable-roll.jpg",
+  172: "img/vegetable-samucha.jpg",
+  173: "img/chicken-vegetable-samucha.jpg",
+  174: "img/french-fry.jpg",
+  175: "img/chicken-fry.jpg",
+  176: "img/chicken-pasta.jpg",
+  177: "img/chicken-mini-burger.jpg",
+  178: "img/sandwich.jpg",
+  179: "img/fuchka.jpg",
+  180: "img/chotpoti.jpg",
+  // Flow diye banano asol pic — Batch 16 (0 credit)
+  161: "img/egg-noodles.jpg",
+  162: "img/vegetable-noodles.jpg",
+  163: "img/vegetable-egg-chicken-noodles.jpg",
+  164: "img/vegetable-soup.jpg",
+  165: "img/chicken-soup.jpg",
+  166: "img/chicken-vegetable-soup.jpg",
+  167: "img/chicken-chowmein.jpg",
+  168: "img/boiled-chola.jpg",
+  169: "img/chola-bhuna.jpg",
+  170: "img/vegetable-roll.jpg",
+  // Flow diye banano asol pic — Batch 15 (0 credit)
+  151: "img/egg-fried-rice.jpg",
+  152: "img/egg-chicken-fried-rice.jpg",
+  153: "img/boil-flour-breed.jpg",
+  154: "img/paratha.jpg",
+  155: "img/thin-lentil.jpg",
+  156: "img/thick-lentil.jpg",
+  157: "img/vegetable-lentil.jpg",
+  158: "img/tomato-lentil.jpg",
+  159: "img/bottle-gourd-lentil.jpg",
+  160: "img/soup-noodles.jpg",
+  // Flow diye banano asol pic — Batch 14 (0 credit)
+  141: "img/palong-shak.jpg",
+  142: "img/data-shak.jpg",
+  143: "img/lau-patar-shak.jpg",
+  144: "img/white-rice-half.jpg",
+  145: "img/white-rice-full.jpg",
+  146: "img/panta-bhat.jpg",
+  147: "img/coarse-grain-rice.jpg",
+  148: "img/vaja-bhat.jpg",
+  149: "img/plain-khichuri.jpg",
+  150: "img/plain-polao.jpg",
+  // Flow diye banano asol pic — Batch 13 (0 credit)
+  131: "img/mixed-vegetable-curry.jpg",
+  132: "img/cauliflower-chicken-curry.jpg",
+  133: "img/vegetable-hilsa-curry.jpg",
+  134: "img/bottle-gourd-flower-fry.jpg",
+  135: "img/sweet-pumpkin-flower-fry.jpg",
+  136: "img/lal-shak.jpg",
+  137: "img/boitta-shak.jpg",
+  138: "img/kolmi-shak.jpg",
+  139: "img/mula-shak.jpg",
+  140: "img/shorisha-shak.jpg",
+  // Flow diye banano asol pic — Batch 12 (0 credit)
+  121: "img/cabbage-stirfry.jpg",
+  122: "img/cabbage-chingri-stirfry.jpg",
+  123: "img/potato-yardlong-bean-stirfry.jpg",
+  124: "img/egg-snake-gourd-stirfry.jpg",
+  125: "img/mixed-vegetable-stirfry.jpg",
+  126: "img/teasle-gourd-stirfry.jpg",
+  127: "img/cauliflower-egg-curry.jpg",
+  128: "img/potato-egg-curry.jpg",
+  129: "img/bottle-gourd-prawn-curry.jpg",
+  130: "img/bottle-gourd-hilsa-curry.jpg",
+  // Flow diye banano asol pic — Batch 11 (0 credit)
+  111: "img/cauliflower-stirfry.jpg",
+  112: "img/turnip-stirfry.jpg",
+  113: "img/potato-stirfry.jpg",
+  114: "img/potato-papaya-stirfry.jpg",
+  115: "img/potato-bitter-gourd-stirfry.jpg",
+  116: "img/bitter-gourd-stirfry.jpg",
+  117: "img/sweet-pumpkin-stirfry.jpg",
+  118: "img/sweet-pumpkin-chingri-stirfry.jpg",
+  119: "img/pointed-gourd-stirfry.jpg",
+  120: "img/beans-stirfry.jpg",
+  // Flow diye banano asol pic — Batch 10 remainder (0 credit)
+  108: "img/eggplant-chingri-stirfry.jpg",
+  109: "img/radish-stirfry.jpg",
+  110: "img/okra-stirfry.jpg",
+  // Flow diye banano asol pic — Batch 10 partial (0 credit)
+  101: "img/pangash-mashed.jpg",
+  102: "img/chingri-mashed.jpg",
+  103: "img/ilish-mashed.jpg",
+  104: "img/eggplant-fried.jpg",
+  105: "img/wax-gourd-fried.jpg",
+  106: "img/pointed-gourd-fried.jpg",
+  107: "img/eggplant-stirfry.jpg",
+  // Flow diye banano asol pic — Batch 9 (0 credit)
+  91: "img/mashed-eggplant.jpg",
+  92: "img/mashed-tomato.jpg",
+  93: "img/mashed-black-cumin.jpg",
+  94: "img/mashed-eggplant-tomato.jpg",
+  95: "img/mashed-beans.jpg",
+  96: "img/mashed-okra.jpg",
+  97: "img/mashed-dry-loitta.jpg",
+  98: "img/mashed-dry-chepa.jpg",
+  99: "img/mashed-dry-chingri.jpg",
+  100: "img/rui-mashed.jpg",
+  // Flow diye banano asol pic — Batch 8 (0 credit)
+  81: "img/local-egg-scrambled.jpg",
+  82: "img/local-egg-curry.jpg",
+  83: "img/mashed-chili.jpg",
+  84: "img/mashed-potato.jpg",
+  85: "img/mashed-egg.jpg",
+  86: "img/mashed-garlic.jpg",
+  87: "img/mashed-lentil.jpg",
+  88: "img/mashed-potato-egg.jpg",
+  89: "img/mashed-bitter-gourd.jpg",
+  90: "img/mashed-green-banana.jpg",
+  // Flow diye banano asol pic — Batch 7 (0 credit)
+  71: "img/farm-egg-scrambled.jpg",
+  72: "img/farm-egg-curry.jpg",
+  73: "img/duck-egg-boiled.jpg",
+  74: "img/duck-egg-fried.jpg",
+  75: "img/duck-egg-poached.jpg",
+  76: "img/duck-egg-scrambled.jpg",
+  77: "img/duck-egg-curry.jpg",
+  78: "img/local-egg-boiled.jpg",
+  79: "img/local-egg-fried.jpg",
+  80: "img/local-egg-poached.jpg",
+  // Flow diye banano asol pic — Batch 6 (0 credit)
+  61: "img/rupchada-fried.jpg",
+  62: "img/kachki-bhuna.jpg",
+  63: "img/chapila-bhuna.jpg",
+  64: "img/telapiya-fried.jpg",
+  65: "img/telapiya-bhuna.jpg",
+  66: "img/tengra-bhuna.jpg",
+  67: "img/mashkalai-rui-head.jpg",
+  68: "img/egg-boiled.jpg",
+  69: "img/egg-fried.jpg",
+  70: "img/egg-poached.jpg",
+  // Flow diye banano asol pic — Batch 5 (0 credit)
+  51: "img/pabda-curry.jpg",
+  52: "img/shing-curry.jpg",
+  53: "img/taki-curry.jpg",
+  54: "img/rui-curry.jpg",
+  55: "img/hilsa-fried.jpg",
+  56: "img/prawn-fried.jpg",
+  58: "img/doi-ilish.jpg",
+  59: "img/spicy-ilish-curry.jpg",
+  60: "img/prawn-curry.jpg",
+  // Flow diye banano asol pic — Batch 4 (0 credit)
+  41: "img/goat-spicy-curry.jpg",
+  42: "img/goat-potato-gravy.jpg",
+  43: "img/goat-bhuna.jpg",
+  44: "img/chagoler-bot-bhuna.jpg",
+  45: "img/pabda-fried.jpg",
+  46: "img/pangash-fried.jpg",
+  47: "img/koi-fried.jpg",
+  48: "img/pangash-curry.jpg",
+  49: "img/rui-fried.jpg",
+  50: "img/koi-curry.jpg",
+  // Flow diye banano asol pic — Batch 2 (0 credit)
+  21: "img/chicken-bhuna.jpg",
+  22: "img/chicken-thin-curry.jpg",
+  23: "img/lentil-chicken.jpg",
+  24: "img/chicken-spicy-gravy.jpg",
+  25: "img/chicken-chili-onion.jpg",
+  26: "img/chicken-masala.jpg",
+  27: "img/sweet-chicken.jpg",
+  28: "img/achari-chicken.jpg",
+  29: "img/chicken-vegetable.jpg",
+  30: "img/leyar-murgi-bhuna.jpg",
+  // Flow diye banano asol pic — Batch 3 (0 credit)
+  31: "img/shonali-chicken-bhuna.jpg",
+  32: "img/local-chicken-bhuna.jpg",
+  33: "img/local-chicken-potato-curry.jpg",
+  34: "img/duck-bhuna.jpg",
+  35: "img/cow-spicy-curry.jpg",
+  36: "img/cow-potato-curry.jpg",
+  38: "img/cow-sweet-gravy.jpg",
+  39: "img/liver-potato-curry.jpg",
+  40: "img/gorur-bot-bhuna.jpg",
+  // Flow diye banano asol pic — 0 credit
+  37: "img/beef-bhuna.jpg",
+  57: "img/ilish-mustard.jpg"
+};
+var CATEGORIES = ["All", "Heavy Food", "Meat & Chicken", "Fish Item", "Egg Item", "Mashed Item", "Fried & Stir-Fry", "Curry", "Shak/Parsley", "Rice & Bread", "Lentils", "Snacks", "Snacks and Side", "Desserts", "Pickle & Chutney", "Water & Drinks", "Others"];
+var PAYMENTS = { cod: "Cash on Delivery", bkash: "bKash" };
+var DELIVERY_FEE = 40, MIN_ORDER = 150, WHATSAPP = "8801989999898";
+
+var cart = {};          // id -> qty
+var activeCat = "All";
+var fullMode = false;   // true = Puro Menu view (all 235 items, grouped)
+var query = "";
+var sent = false;
+
+// Python round() is banker's rounding — mirror it so the Mini App total
+// matches bot.py calc_bill() (the bot re-calculates and its total is final).
+function pyRound(x) {
+  var f = Math.floor(x), d = x - f;
+  if (d < 0.5) return f;
+  if (d > 0.5) return f + 1;
+  return (f % 2 === 0) ? f : f + 1;
+}
+
+// Billing — identical to bot.py calc_bill()
+function calcBill(items) {
+  var subtotal = 0, lines = [];
+  items.forEach(function (it) {
+    var m = null;
+    MENU.forEach(function (x) { if (x.id === it.id) m = x; });
+    if (!m) return;
+    var qty = Math.max(1, parseInt(it.qty, 10) || 1);
+    var total = m.price * qty;
+    subtotal += total;
+    lines.push({ id: m.id, name: m.name, price: m.price, qty: qty, total: total });
+  });
+  var discount = subtotal >= 600 ? pyRound(subtotal * 0.15) : 0;
+  var delivery = subtotal === 0 ? 0 : ((subtotal - discount >= 1000) ? 0 : DELIVERY_FEE);
+  return { lines: lines, subtotal: subtotal, discount: discount, delivery: delivery, total: subtotal - discount + delivery };
+}
+// --- Availability: kon item off, kon ta on ---
+// Owner (Telegram e, id 8796333833) alada view paben: off/on toggle.
+// Customer ra off item dekhbe na, order o korte parbe na.
+// Shared source: availability.json (GitHub Pages e). Owner er change bot e
+// gele bot o seta mone rakhe (unavailable.json).
+var OWNER_ID = 8796333833;
+var isOwner = false;
+var unavailableSet = {};
+var ownerMode = false;
+var availDirty = false;
+var AVAIL_OWNER_KEY = "tn_unavail_owner";
+function isOff(id) { return !!unavailableSet[id]; }
+function loadAvailability() {
+  function apply(list) {
+    unavailableSet = {};
+    (list || []).forEach(function (id) { unavailableSet[id] = true; });
+    // Owner er nijer device e save kora (ekhono sync na howa) change o dekhan.
+    if (isOwner) {
+      try {
+        var local = JSON.parse(window.localStorage.getItem(AVAIL_OWNER_KEY) || "[]");
+        local.forEach(function (id) { unavailableSet[id] = true; });
+      } catch (e) {}
+    }
+    renderMenu();
+  }
+  try {
+    fetch("availability.json", { cache: "no-store" }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) {
+      apply(j && j.unavailable ? j.unavailable : []);
+    }).catch(function () { apply([]); });
+  } catch (e) { apply([]); }
+}
+function setOwnerMode(on) {
+  ownerMode = on;
+  document.getElementById("ownerToggleBtn").textContent = on ? "👁️ Customer view e firun" : "👑 Owner mode: Off item gulo dekhan";
+  document.getElementById("ownerSaveBtn").style.display = (on && availDirty) ? "" : "none";
+  renderMenu();
+}
+function markAvailDirty() {
+  availDirty = true;
+  if (ownerMode) document.getElementById("ownerSaveBtn").style.display = "";
+}
+function saveAvailability() {
+  var list = Object.keys(unavailableSet).map(function (k) { return parseInt(k, 10); }).sort(function (a, b) { return a - b; });
+  try { window.localStorage.setItem(AVAIL_OWNER_KEY, JSON.stringify(list)); } catch (e) {}
+  // Bot ke janano — bot nijer menu teo off kore dibe ar file e save korbe.
+  if (tg && typeof tg.sendData === "function") {
+    try { tg.sendData(JSON.stringify({ type: "availability", unavailable: list })); } catch (e) {}
+  }
+  availDirty = false;
+  document.getElementById("ownerSaveBtn").style.display = "none";
+  document.getElementById("ownerMsg").textContent = "✅ Save hoyeche — " + list.length + " ta item off ache. Bot ke janano hoyeche.";
+}
+
+function cartItems() {
+  return Object.keys(cart).filter(function (k) { return cart[k] > 0; })
+    .map(function (k) { return { id: parseInt(k, 10), qty: cart[k] }; });
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function renderCats() {
+  document.getElementById("cats").innerHTML = CATEGORIES.map(function (c) {
+    return '<button type="button" class="chip' + (c === activeCat ? " active" : "") +
+      '" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
+  }).join("");
+  document.querySelectorAll("#cats .chip").forEach(function (b) {
+    b.addEventListener("click", function () { activeCat = b.getAttribute("data-cat"); renderCats(); renderMenu(); });
+  });
+}
+
+function dishCard(m) {
+  var qty = cart[m.id] || 0;
+  // Per-dish photo for signature dishes, else one representative photo
+  // per category (owner has no dish photos): dishes in a category share
+  // that category's photo; a failed photo falls back to the emoji tile.
+  var imgSrc = m.img || DISH_IMG[m.id] || CAT_IMG[m.cat] || "";
+  var thumb = imgSrc
+    ? '<img src="' + imgSrc + '" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;noimg&quot;>&#39; + m.emoji + \'</div>\'">'
+    : '<div class="noimg">' + m.emoji + "</div>";
+  // Water / Mojo have two sizes on the menu ("19/39 TK"): show both.
+  var priceLabel = (m.price_text && m.price_text.indexOf("/") !== -1) ? "৳" + m.price_text : "৳" + m.price;
+  // Owner mode e off item e badge + toggle button; customer view e off item
+  // ekhane ashei na (renderMenu filter kore dey).
+  var offBadge = (ownerMode && isOff(m.id)) ? '<span class="offbadge">⛔ OFF</span>' : "";
+  var availBtn = ownerMode
+    ? '<button type="button" class="availbtn' + (isOff(m.id) ? " isoff" : "") + '" data-avail="' + m.id + '">' +
+      (isOff(m.id) ? "⛔ Off ache — On korun" : "✅ Available — Off korun") + "</button>"
+    : "";
+  return '<div class="dish fade' + ((ownerMode && isOff(m.id)) ? " off" : "") + '">' +
+    thumb +
+    '<div class="body"><h3>' + m.emoji + " " + esc(m.name) + offBadge + "</h3>" +
+    (m.bn ? '<div class="bn">' + esc(m.bn) + "</div>" : "") +
+    '<div class="desc">' + esc(m.cat) + "</div>" +
+    (m.tag ? '<span class="tag">' + esc(m.tag) + "</span>" : "") +
+    '<div class="row"><span class="price">' + priceLabel + "</span>" +
+    '<span class="qty">' +
+    '<button type="button" data-act="minus" data-id="' + m.id + '" aria-label="Koman">−</button>' +
+    "<span>" + qty + "</span>" +
+    '<button type="button" class="add" data-act="add" data-id="' + m.id + '" aria-label="Add korun">+</button>' +
+    "</span></div>" + availBtn + "</div></div>";
+}
+
+function matchQuery(m, q) {
+  if (!q) return true;
+  return (m.name.toLowerCase().indexOf(q) !== -1 || (m.bn || "").indexOf(q) !== -1 || (m.desc || "").toLowerCase().indexOf(q) !== -1 || (m.cat || "").toLowerCase().indexOf(q) !== -1);
+}
+
+function renderMenu() {
+  var q = query.trim().toLowerCase();
+  var box = document.getElementById("menu");
+  if (fullMode) {
+    // Puro Menu: sob 235 ta item, 16 ta category onujayi, ek scroll e.
+    // Search ekhaneo kaj kore — je category te milbe na, seta dekhabe na.
+    var head = '<div class="fmhead"><div><strong>📖 Puro Menu</strong><span> — 235 ta item, 16 ta category</span></div>' +
+      '<button type="button" id="fullClose">✕ Bandho korun</button></div>';
+    var html = "";
+    var found = 0;
+    CATEGORIES.slice(1).forEach(function (c) {
+      var items = MENU.filter(function (m) {
+        if (!ownerMode && isOff(m.id)) return false;
+        return m.cat === c && matchQuery(m, q);
+      });
+      if (!items.length) return;
+      found += items.length;
+      html += '<div class="fmsec"><h2>' + items[0].emoji + " " + esc(c) + " (" + items.length + " ta)</h2>" +
+        items.map(dishCard).join("") + "</div>";
+    });
+    if (!found) { box.innerHTML = head + '<div class="empty">Kichu pawa jayni — onno kichu khujun.</div>'; }
+    else { box.innerHTML = head + html; }
+  } else {
+    var list = MENU.filter(function (m) {
+      if (!ownerMode && isOff(m.id)) return false;
+      if (activeCat !== "All" && m.cat !== activeCat) return false;
+      return matchQuery(m, q);
+    });
+    if (!list.length) { box.innerHTML = '<div class="empty">Kichu pawa jayni — onno kichu khujun.</div>'; return; }
+    box.innerHTML = list.map(dishCard).join("");
+  }
+  var closeBtn = document.getElementById("fullClose");
+  if (closeBtn) closeBtn.addEventListener("click", function () { setFullMode(false); });
+  box.querySelectorAll("button[data-act]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = parseInt(b.getAttribute("data-id"), 10);
+      if (b.getAttribute("data-act") === "add") cart[id] = (cart[id] || 0) + 1;
+      else cart[id] = Math.max(0, (cart[id] || 0) - 1);
+      if (!cart[id]) delete cart[id];
+      renderMenu(); updateCart();
+    });
+  });
+  // Owner mode: Available/Off toggle button.
+  box.querySelectorAll("button[data-avail]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = parseInt(b.getAttribute("data-avail"), 10);
+      if (unavailableSet[id]) delete unavailableSet[id]; else unavailableSet[id] = true;
+      if (cart[id]) delete cart[id];
+      markAvailDirty(); renderMenu(); updateCart();
+    });
+  });
+}
+
+function setFullMode(on) {
+  fullMode = on;
+  var btn = document.getElementById("fullBtn");
+  if (btn) btn.textContent = on ? "✕ Bandho korun" : "📖 Puro Menu dekhun (235 ta)";
+  var cats = document.getElementById("cats");
+  if (cats) cats.style.display = on ? "none" : "";
+  renderMenu();
+  window.scrollTo(0, 0);
+}
+
+function updateCart() {
+  var items = cartItems();
+  var bill = calcBill(items);
+  var count = items.reduce(function (s, it) { return s + it.qty; }, 0);
+  document.getElementById("cartcount").textContent = count ? "(" + count + " ta)" : "";
+  var linesEl = document.getElementById("cartlines");
+  if (!items.length) {
+    linesEl.textContent = "Cart khali — menu theke dish add korun.";
+  } else {
+    linesEl.innerHTML = bill.lines.map(function (ln) {
+      return esc(ln.name) + " × " + ln.qty + " — ৳" + ln.total;
+    }).join("<br>");
+  }
+  var billHtml = "";
+  if (items.length) {
+    billHtml = "Subtotal: ৳" + bill.subtotal + "<br>" +
+      (bill.discount ? "Discount (15% on 600+): −৳" + bill.discount + "<br>"
+                     : '<span class="muted">Discount: ৳0 (600+ hole 15% off)</span><br>') +
+      (bill.delivery === 0 ? '<span class="free">Delivery: FREE (1000+ order)</span><br>'
+                           : "Delivery fee: ৳" + bill.delivery + "<br>") +
+      '<span class="total">Total: ৳' + bill.total + "</span>";
+    if (bill.subtotal < MIN_ORDER) {
+      billHtml += '<br><span class="muted">⚠️ Minimum order ৳' + MIN_ORDER +
+        " — aro ৳" + (MIN_ORDER - bill.subtotal) + " add korun.</span>";
+    }
+  }
+  document.getElementById("bill").innerHTML = billHtml;
+  // Progress bars: discount (15% off at 600+) and free delivery (1000+).
+  // Billing itself is unchanged — calcBill() is the only source of truth.
+  var discEl = document.getElementById("discProgress");
+  var delEl = document.getElementById("delProgress");
+  if (discEl && delEl) {
+    if (!items.length) {
+      discEl.innerHTML = ""; delEl.innerHTML = "";
+    } else {
+      var discPct = Math.min(100, Math.round(bill.subtotal / 600 * 100));
+      if (bill.discount) {
+        discEl.innerHTML = '<div class="pbar-wrap"><div class="pbar-text done">🎉 15% discount peye gechen — ৳' + bill.discount + ' discount</div>' +
+          '<div class="pbar"><div class="pfill" style="width:100%"></div></div></div>';
+      } else {
+        discEl.innerHTML = '<div class="pbar-wrap"><div class="pbar-text">15% discount pete aro ৳' + (600 - bill.subtotal) + ' add korun</div>' +
+          '<div class="pbar"><div class="pfill" style="width:' + discPct + '%"></div></div></div>';
+      }
+      var eff = bill.subtotal - bill.discount;
+      var delPct = Math.min(100, Math.round(eff / 1000 * 100));
+      if (eff >= 1000) {
+        delEl.innerHTML = '<div class="pbar-wrap"><div class="pbar-text done">🎉 Free delivery peye gechen</div>' +
+          '<div class="pbar"><div class="pfill" style="width:100%"></div></div></div>';
+      } else {
+        delEl.innerHTML = '<div class="pbar-wrap"><div class="pbar-text">Free delivery pete aro ৳' + (1000 - eff) + ' add korun</div>' +
+          '<div class="pbar"><div class="pfill" style="width:' + delPct + '%"></div></div></div>';
+      }
+    }
+  }
+  var co = document.getElementById("checkoutBtn");
+  co.disabled = !items.length;
+  co.textContent = items.length ? "Checkout — Nam / Address din (Total ৳" + bill.total + ")" : "Checkout — Nam / Address din";
+  if (tg && tg.MainButton) {
+    if (items.length) {
+      tg.MainButton.setText("Confirm Order — ৳" + bill.total);
+      tg.MainButton.show();
+    } else {
+      tg.MainButton.hide();
+    }
+  }
+  return bill;
+}
+
+function showSuccess(orderText, waLink) {
+  document.getElementById("cartbar").style.display = "none";
+  document.getElementById("successText").textContent = orderText;
+  document.getElementById("waLink").href = waLink;
+  document.getElementById("success").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function confirmOrder() {
+  if (sent) return;
+  var errEl = document.getElementById("err");
+  errEl.textContent = "";
+  var items = cartItems();
+  // Off hoye jawa item cart e thakle soriye din.
+  var droppedNames = [];
+  items = items.filter(function (it) {
+    if (isOff(it.id)) {
+      var d = null;
+      MENU.forEach(function (m) { if (m.id === it.id) d = m; });
+      if (d) droppedNames.push(d.name);
+      return false;
+    }
+    return true;
+  });
+  if (!items.length) {
+    errEl.textContent = droppedNames.length
+      ? "⛔ " + droppedNames.join(", ") + " ekhon available na — onno dish add korun."
+      : "Cart khali — age menu theke kichu add korun.";
+    return;
+  }
+  var bill = calcBill(items);
+  if (bill.subtotal < MIN_ORDER) {
+    errEl.textContent = "Minimum order ৳" + MIN_ORDER + " — aro ৳" + (MIN_ORDER - bill.subtotal) + " add korun.";
+    return;
+  }
+  var name = document.getElementById("fName").value.trim();
+  var phone = document.getElementById("fPhone").value.trim();
+  var address = document.getElementById("fAddress").value.trim();
+  var payKey = (document.querySelector('input[name="pay"]:checked') || {}).value || "cod";
+  if (name.length < 2) { errEl.textContent = "Nam ta likhun, please."; return; }
+  if (phone.replace(/\D/g, "").length < 11) { errEl.textContent = "Phone number ta thik moto din — kompokkhe 11 digit."; return; }
+  if (address.length < 5) { errEl.textContent = "Address ta ektu details e likhun, please."; return; }
+
+  // Order er sathe profile save korun — porer bar ar likhte hobe na.
+  saveProfile(name, phone, address);
+
+  var payload = {
+    type: "order",
+    name: name, phone: phone, address: address,
+    payment: PAYMENTS[payKey] || "Cash on Delivery",
+    items: items,
+    // Telegram identity (initData theke): alada sign-up lage na, etai user er porichoy.
+    tg_user: tgUser || null
+  };
+  var waText = encodeURIComponent(
+    "Hello Tahnur Nuraiz! Mini App order (test/demo)\n" +
+    "Nam: " + name + "\nPhone: " + phone + "\nAddress: " + address +
+    "\nPayment: " + payload.payment + "\nTotal: ৳" + bill.total + "\n" +
+    bill.lines.map(function (ln) { return ln.name + " x" + ln.qty + " — ৳" + ln.total; }).join("\n")
+  );
+  var waLink = "https://wa.me/" + WHATSAPP + "?text=" + waText;
+  var summary = "Nam: " + name + " • Total: ৳" + bill.total + " • Payment: " + payload.payment +
+    ". Ekhon restaurant bondho, tai eta test/demo order. Ekhono confirm hoyni — owner apnake call kore confirm korben.";
+
+  // Inside Telegram: send the order to the bot. Telegram closes the
+  // Mini App right after sendData, and the bot replies with the order ID.
+  if (tg && typeof tg.sendData === "function") {
+    sent = true;
+    try { tg.sendData(JSON.stringify(payload)); } catch (e) { sent = false; }
+    if (sent) {
+      // Fallback in case Telegram does not close the app immediately.
+      showSuccess(summary, waLink);
+      return;
+    }
+  }
+  // Not inside Telegram (normal browser): WhatsApp fallback.
+  sent = true;
+  showSuccess(summary + " Telegram er baire khulechen, tai order ta WhatsApp e pathao.", waLink);
+}
+
+document.getElementById("search").addEventListener("input", function (e) { query = e.target.value; renderMenu(); });
+document.getElementById("fullBtn").addEventListener("click", function () { setFullMode(!fullMode); });
+document.getElementById("checkoutBtn").addEventListener("click", function () {
+  var f = document.getElementById("checkout");
+  f.classList.toggle("open");
+  var steps = document.querySelectorAll(".steps .step");
+  steps.forEach(function (s, i) { s.classList.toggle("on", f.classList.contains("open") ? i <= 1 : i === 0); });
+  if (f.classList.contains("open")) document.getElementById("fName").focus();
+});
+document.getElementById("checkout").addEventListener("submit", function (e) { e.preventDefault(); confirmOrder(); });
+document.getElementById("againBtn").addEventListener("click", function () { location.reload(); });
+if (tg && tg.MainButton) {
+  try { tg.MainButton.onClick(function () { confirmOrder(); }); } catch (e) {}
+}
+
+// --- Profile / sign-up: Telegram identity + CloudStorage ---
+// Alada kore sign-up korte hoy na: Telegram.WebApp.initData theke user er
+// Telegram id / nam / username tai tar identity. Nam, phone, address ekbar
+// dile Telegram CloudStorage e save hoy (kono alada server lage na), porer
+// bar Mini App khulle auto load hoy. Telegram er baire khulle browser er
+// localStorage fallback hisebe use hoy.
+var tgUser = null;
+if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+  var u = tg.initDataUnsafe.user;
+  tgUser = {
+    id: u.id,
+    username: u.username || "",
+    first_name: u.first_name || "",
+    last_name: u.last_name || ""
+  };
+  // Nijer Telegram identity sudhu nijer kachei dekhay — onno karo nam/username
+  // ekhane kokhono dekhano hoy na. Nam/username na dekhiye sudhu janano holo
+  // je Telegram e signed in achen, alada sign-up lagbe na.
+  document.getElementById("tgWho").textContent =
+    "Telegram e signed in achen — alada sign-up lagbe na.";
+} else {
+  document.getElementById("tgWho").textContent =
+    "Telegram er baire khulechen — Telegram app e bot theke khulle apnar Telegram identity auto ashbe, alada sign-up lagbe na.";
+}
+
+// --- Owner view: Telegram e owner (id 8796333833) khulle Owner Panel asbe.
+// Customer ra panel ta dekhbe na, off item o dekhbe na.
+isOwner = !!(tgUser && tgUser.id === OWNER_ID);
+if (isOwner) {
+  document.getElementById("ownerBar").classList.add("on");
+  document.getElementById("ownerToggleBtn").addEventListener("click", function () { setOwnerMode(!ownerMode); });
+  document.getElementById("ownerSaveBtn").addEventListener("click", saveAvailability);
+}
+loadAvailability();
+
+var PROFILE_KEY = "tn_profile";
+function storageGet(key, cb) {
+  if (tg && tg.CloudStorage && tg.CloudStorage.getItem) {
+    tg.CloudStorage.getItem(key, function (err, val) { cb(err ? null : val); });
+  } else {
+    try { cb(window.localStorage.getItem(key)); } catch (e) { cb(null); }
+  }
+}
+function storageSet(key, val, cb) {
+  if (tg && tg.CloudStorage && tg.CloudStorage.setItem) {
+    tg.CloudStorage.setItem(key, val, function (err) { if (cb) cb(!err); });
+  } else {
+    try { window.localStorage.setItem(key, val); if (cb) cb(true); } catch (e) { if (cb) cb(false); }
+  }
+}
+function fillProfile(p) {
+  if (!p) return;
+  if (p.name) { document.getElementById("pName").value = p.name; document.getElementById("fName").value = p.name; }
+  if (p.phone) { document.getElementById("pPhone").value = p.phone; document.getElementById("fPhone").value = p.phone; }
+  if (p.address) { document.getElementById("pAddress").value = p.address; document.getElementById("fAddress").value = p.address; }
+}
+function readProfileForm() {
+  return {
+    name: document.getElementById("pName").value.trim(),
+    phone: document.getElementById("pPhone").value.trim(),
+    address: document.getElementById("pAddress").value.trim()
+  };
+}
+function saveProfile(name, phone, address, showMsg) {
+  var p = {
+    name: name !== undefined ? name : document.getElementById("pName").value.trim(),
+    phone: phone !== undefined ? phone : document.getElementById("pPhone").value.trim(),
+    address: address !== undefined ? address : document.getElementById("pAddress").value.trim()
+  };
+  if (p.name) document.getElementById("fName").value = p.name;
+  if (p.phone) document.getElementById("fPhone").value = p.phone;
+  if (p.address) document.getElementById("fAddress").value = p.address;
+  storageSet(PROFILE_KEY, JSON.stringify(p), function (ok) {
+    if (showMsg) {
+      document.getElementById("profileMsg").textContent = ok
+        ? "✅ Profile save hoyeche — porer bar Mini App khulle ar likhte hobe na."
+        : "⚠️ Profile save hoyni — abar try korun.";
+    }
+  });
+  return p;
+}
+// Profile form er field bodle checkout form eo boshao, ar ultotao.
+["pName", "pPhone", "pAddress"].forEach(function (pid, i) {
+  var fid = ["fName", "fPhone", "fAddress"][i];
+  document.getElementById(pid).addEventListener("input", function (e) {
+    document.getElementById(fid).value = e.target.value;
+  });
+  document.getElementById(fid).addEventListener("input", function (e) {
+    document.getElementById(pid).value = e.target.value;
+  });
+});
+document.getElementById("saveProfileBtn").addEventListener("click", function () {
+  saveProfile(undefined, undefined, undefined, true);
+});
+// Load saved profile (CloudStorage) on open.
+storageGet(PROFILE_KEY, function (val) {
+  if (!val) {
+    // Telegram user er asol nam thakle sudhu tokhon pre-fill korun.
+    // "Unknown" / "Telegram user" er moto nam kokhono bosaben na.
+    if (tgUser) {
+      var full = ((tgUser.first_name || "") + " " + (tgUser.last_name || "")).trim();
+      if (full && full !== "Unknown" && full !== "Telegram user") {
+        document.getElementById("pName").value = full; document.getElementById("fName").value = full;
+      }
+    }
+    return;
+  }
+  try {
+    var _p = JSON.parse(val);
+    if (_p && (_p.name === "Unknown" || _p.name === "Telegram user")) _p.name = "";
+    fillProfile(_p);
+  } catch (e) {}
+});
+
+renderCats();
+renderMenu();
+updateCart();
+</script>
+</body>
+</html>
